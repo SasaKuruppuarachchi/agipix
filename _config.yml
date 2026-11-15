@@ -4,6 +4,8 @@ title: Agipix
 description: "An open aerial autonomy platform from simulation to reality: hardware, ROS 2 autonomy stack and Isaac Sim digital twin for indoor inspection."
 url: "https://sasakuruppuarachchi.github.io"
 baseurl: "/agipix"
+# Lets the jekyll-github-metadata plugin find the repo in the Actions build ("No repo name found").
+repository: SasaKuruppuarachchi/agipix
 lang: en
 locale: en_US
 author: Sasanka Kuruppu Arachchige
