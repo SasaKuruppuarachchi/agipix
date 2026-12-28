@@ -43,8 +43,7 @@ The script downloads Isaac Sim and its asset pack, checks them, installs to `~/i
 - **Asset pack already on disk?** Leave out `--with-assets`.
 - **Isaac Sim already installed?** Run `scripts/setup_isaacsim.sh --path DIR` to do only the AgiSIM part.
 
-> [!NOTE]
-> The first start compiles shaders for about 10 minutes. The simulation looks frozen meanwhile. Later starts take about 15 seconds.
+> **Note:** The first start compiles shaders for about 10 minutes. The simulation looks frozen meanwhile. Later starts take about 15 seconds.
 
 ### Installing Qgroundcontrol (for PX4 based implementations)
 &emsp; Follow the latest instructions at the [official page](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/getting_started/download_and_install.html)
