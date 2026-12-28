@@ -6,6 +6,8 @@ nav_title: HW Sync
 
 # Hardware Synchronisation: Jetson PTP + ESP32 TimerSync Bridge
 
+> **Updated 2026-12-28:** the OAK-FFC-4P cameras are mounted. The OAK triggers its four cameras itself, so the ESP32 camera trigger is not connected to them.
+>
 > **Updated 2026-11-08.** The LiDAR now takes its time from a **software PTP master on the Jetson**. The ESP32 TimerSync Bridge stays wired as a GPS-style **fallback** time source and drives the PPS-aligned **10 Hz camera trigger**. The original ESP32-only design is kept further down for reference; parts that no longer apply are marked **Superseded (2026-11)**.
 
 ## Current Architecture (2026-11)
@@ -18,7 +20,7 @@ Every sensor stamp is on one clock: the Jetson's `CLOCK_REALTIME`.
 | Livox Mid-360 | ESP32, **fallback** ("option B") | 1 PPS (M12 pin 8) + GPRMC (M12 pin 10); the Mid-360 uses it until a PTP master answers |
 | PX4 (`/fmu/out/*` stamps) | Jetson | uXRCE-DDS timesync (`UXRCE_DDS_SYNCT=1`) |
 | ESP32 TimerSync Bridge | Jetson, through PX4 | MAVLink `SYSTEM_TIME` on GPS2; the custom PX4 build fills it with the DDS-synced companion time |
-| Cameras (planned OAK-FFC-4P) | Jetson (host stamps) | Exposure triggered by the ESP32 10 Hz output; PX4 `pps_capture` stamps every trigger edge in Jetson time |
+| Cameras (OAK-FFC-4P) | Jetson (host stamps) | The OAK exposes its four cameras together (internal FSIN, 0.03 ms spread); the node converts the mid-exposure time to Jetson time. Triggering from the ESP32 is possible but not wired |
 
 ```
                   Jetson Orin NX  (CLOCK_REALTIME = reference clock)
@@ -27,7 +29,7 @@ Every sensor stamp is on one clock: the Jetson's `CLOCK_REALTIME`.
   │  (software PTP master)      (uXRCE-DDS timesync)     agipix_health   │
   └───────┬─────────────────────────────┬────────────────────────▲───────┘
           │ Ethernet enP8p1s0           │ TELEM2 (uXRCE-DDS)     │ USB, host-stamped
-          │ PTP [primary]               ▼                        │ frames (planned)
+          │ PTP [primary]               ▼                        │ frames
           │                ┌───────────────────────────┐   ┌─────┴────────────┐
           │                │ PX4, Cube Orange+         │   │ OAK-FFC-4P       │
           │                │ custom v1.17.0            │   │ FSIN (1.8 V)     │
@@ -192,7 +194,7 @@ Also: the platform is pinned to `espressif32@6.12.0` (Arduino core 2.0.17), buil
   ┌────────────────────┐                          ┌────────────────────────────┐
   │  Camera trigger    │                          │  Livox Mid-360             │
   │  OAK-FFC-4P FSIN   │                          │  LiDAR                     │
-  │  (planned; earlier │                          │  Pin 8: PPS (Purple/white) │
+  │  (optional; earlier│                          │  Pin 8: PPS (Purple/white) │
   │  Hikrobot MVS)     │                          │  Pin 10: GPS/GPRMC         │
   │  + PX4 AUX5 capture│                          │    (Gray/white, UART 9600) │
   └────────────────────┘                          │  → UTC LiDAR stamps        │
@@ -226,7 +228,7 @@ With the 2026-11 firmware the PPS is **100 ms high** (was 50 % duty) and stays *
 |---|---|
 | Timing board | DFRobot FireBeetle 2 ESP32-S3 |
 | LiDAR | Livox Mid-360 |
-| Camera | OAK-FFC-4P (planned; FSIN trigger). Earlier: Hikrobot MVS (TriggerSource=LINE0) |
+| Camera | OAK-FFC-4P with four OV9782-W (internal FSIN sync). Earlier: Hikrobot MVS (TriggerSource=LINE0) |
 | Flight controller | PX4 custom v1.17.0 on Cube Orange+ (time sourced from companion via DDS, no GPS) |
 
 ---
@@ -235,7 +237,7 @@ With the 2026-11 firmware the PPS is **100 ms high** (was 50 % duty) and stays *
 
 | Function | GPIO | Direction | Destination |
 |---|---:|---|---|
-| 10 Hz camera trigger | 4 (A0) | OUT | Cube FMU AUX5 (`pps_capture`); planned OAK-FFC-4P FSIN via a 3.3 V → 1.8 V level shifter. Earlier: MVS camera Line0 OPTO_IN |
+| 10 Hz camera trigger | 4 (A0) | OUT | Cube FMU AUX5 (`pps_capture`); optional: OAK-FFC-4P FSIN via a 3.3 V → 1.8 V level shifter (not wired). Earlier: MVS camera Line0 OPTO_IN |
 | 1 Hz PPS sync | 5 (A1) | OUT | Mid-360 M12 PPS interface (Pin 8, purple/white) (direct TTL, 100 ms high) |
 | GPRMC UART1 TX | 12 | OUT | Mid-360 M12 GPS input (Pin 10, Gray/white, UART 9600) |
 | GPRMC UART1 RX | 13 | IN | Reserved, unused |
@@ -281,7 +283,7 @@ The drone runs PX4 v1.17.0 with three small patches. Build and flashing steps, a
 ## Camera Trigger and PX4 Trigger Capture
 
 - **Trigger:** ESP32 GPIO 4 / A0, 10 Hz, 50 % duty, phase-reset at every PPS edge, so its rising edges fall on whole 100 ms steps of the disciplined clock.
-- **OAK-FFC-4P (planned):** FSIN input on the 7-pin connector, pins 5/6 (one per camera pair), at **1.8 V** logic. The ESP32 drives 3.3 V, so a level shifter is needed. STROBE output is on pin 2. The OAK is USB only and has no PTP; its frames are stamped by the host, and the trigger sets *when* they are exposed.
+- **OAK-FFC-4P (external trigger, optional and not wired):** by default CAM_A drives the FSIN line and the other three cameras follow. For an external trigger, use the FSIN input on the 7-pin connector, pins 5/6 (one per camera pair), at **1.8 V** logic. The ESP32 drives 3.3 V, so a level shifter is needed. STROBE output is on pin 2. The OAK is USB only and has no PTP; its frames are stamped by the host, and the trigger sets *when* they are exposed.
 - **PX4 capture:** wire ESP32 GPIO 4 to the Cube FMU **AUX5** signal pin, with a common ground. With `PPS_CAP_ENABLE=1` and `PWM_AUX_FUNC5=2064`, PX4 timestamps every trigger edge and publishes it as `/fmu/out/pps_capture`; its `timestamp` is already in Jetson time. AUX5 is on Timer4, separate from the motors on AUX1–4. At 10 Hz the driver's rate-exceeded counter stayed at 0.
 - Keep `SENS_EN_LL40LS=0` and `FD_EXT_ATS_EN=0` (both also use AUX5 through `pwm_input`), and `TRIG_MODE=0`, `CAM_CAP_FBACK=0`.
 
@@ -297,7 +299,7 @@ ros2 topic hz /fmu/out/pps_capture   # ~10 Hz with the trigger wired
   FireBeetle 2 ESP32-S3
   ┌─────────────────────────────────────────────────────┐
   │                                                     │
-  │  GPIO 4 / A0 ──────────┬───────────────────────────►│  Camera FSIN (OAK-FFC-4P, planned,
+  │  GPIO 4 / A0 ──────────┬───────────────────────────►│  Camera FSIN (OAK-FFC-4P, option,
   │  (10 Hz PWM 50% duty)  │                            │  via 3.3 V → 1.8 V level shifter)
   │                        └───────────────────────────►│  Cube FMU AUX5 signal (pps_capture)
   │                                                     │  (earlier: MVS Line0 OPTO_IN PIN 2)
@@ -611,7 +613,7 @@ Representative log extract (uptime 1931 s):
 
 ## Phase 5 Integration Checklist
 
-> **Superseded (2026-11):** the LiDAR now runs on PTP (ESP32 = fallback), the 2026-11 firmware has no `DEGRADED` state, and the MVS camera is replaced by the planned OAK-FFC-4P. Kept for the ESP32-fallback wiring.
+> **Superseded (2026-11):** the LiDAR now runs on PTP (ESP32 = fallback), the 2026-11 firmware has no `DEGRADED` state, and the MVS camera is replaced by the OAK-FFC-4P. Kept for the ESP32-fallback wiring.
 
 Connect the Mid-360 LiDAR and MVS camera to the ESP32 and run the full sensor stack.
 

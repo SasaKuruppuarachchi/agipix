@@ -8,7 +8,7 @@ wip: true
 
 AgiPIX v2.0 replaces the heuristic autonomy stack of v1.1.0 with **agipix_auto**: a single ROS 2 process built around the [SUPER](https://github.com/hku-mars/SUPER) planner from the HKU MaRS Lab. agipix_auto maps the space around the drone with ROG-Map, chooses goals for exploration or a mission, plans fast trajectories with SUPER, and tracks them with an MPC that flies PX4 through a ROS 2 external mode.
 
-> **Status: simulation only.** agipix_auto has flown in simulation (Isaac Sim with PX4 SITL) with ground-truth odometry, and has been demonstrated on LiDAR-inertial odometry (LIO) in simulation. LIO flight, the Jetson Orin NX build and real flight are not yet qualified; the drone is at bench bring-up. The code is not released yet; the launch commands on the [Navigation](./2_planning_control.md#running-it-in-simulation) page require the v2.0.0 development branch.
+> **Status: simulation only.** agipix_auto has flown in simulation (Isaac Sim with PX4 SITL) with ground-truth odometry, and has been demonstrated on LiDAR-inertial odometry (LIO) in simulation. LIO flight, the Jetson Orin NX build and real flight are not yet qualified. The drone has completed bench checks and tethered ground runs with propellers, but has not flown this stack. The code is not released yet; the launch commands on the [Navigation](./2_planning_control.md#running-it-in-simulation) page require the v2.0.0 development branch.
 
 <figure>
   <img src="../../../assets/images/diag/v2/autonomy_overview.svg" width="1200" height="640" data-zoomable alt="AgiPIX v2.0 autonomy overview: the Livox Mid-360 and PX4 feed one selected odometry source (LiDAR-inertial odometry, ground truth in simulation, or motion capture). Inside agipix_auto, scan ingest feeds ROG-Map, the mission layer sets goals, SUPER plans exploratory and backup trajectories at 10 Hz and an MPC at 100 Hz sends attitude and thrust to PX4's AgiPix Auto external mode. The same odometry goes to PX4's EKF2 as external vision.">
@@ -46,6 +46,16 @@ Measured in Isaac Sim with PX4 SITL. Simulation, ground-truth odometry.
 | Autonomous exploration of a two-storey building | Both floors, climbing a 5.4 m shaft between them; 662 m in 450 s, mean speed 1.5 m/s, no contact; returned home to within 0.04 m |
 
 Every live flight of that test stage finished without intervention.
+
+Later tests (December 2026, Isaac Sim 6.3). The wind rows compare flights without and with the wind correction and controlled landing; the last row compares the planner before and after an update:
+
+| Test | Before | After |
+|---|---|---|
+| Forest at 5 m/s, 6 m/s wind with gusts: landing error (3 flights each) | 63 cm | 7 cm |
+| Same flights: hover offset | 25 cm | 4 cm |
+| Forest at 5 m/s, calm: map update time (5 flights each) | 33 ms | 12 ms |
+
+**Known limits:** 9 m/s wind among trees is not safe. Thin foliage is often missing from the map, so the drone can pass close to leaves. The wind correction needs the drone's drag, which has not been measured on the real vehicle yet.
 
 ## What changed since v1.1.0
 

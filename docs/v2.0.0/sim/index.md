@@ -13,15 +13,14 @@ Use this page to set up the AgiSIM digital twin workflow and run parity experime
 
 ## Simulation Setup
 
-- Host: Ubuntu 22.04 or 24.04 with NVIDIA GPU drivers.
-- Install ROS 2 Humble and NVIDIA Isaac Sim.
-- Enable ROS 2 bridge extension and configure PX4 SITL + DDS.
+- Host: Ubuntu 24.04 with an NVIDIA RTX GPU. ROS 2 is not needed on the host.
+- Install Isaac Sim 6.3 and AgiSIM with one script, then build PX4 SITL.
 - Keep the same containerized stack used on hardware for sim-to-real parity.
 
 Read: [Docker Build](../real/3_docker_build.md) and [Simulation Setup](./2_setup_sim.md)
 
 ## Run the Simulation
-- Start Isaac Sim (first launch can take a while) and ensure the ROS 2 bridge is active.
+- Start AgiSIM with its launch script (the first start compiles shaders for about 10 minutes).
 - In the container/session, build and run the control stack; follow the provided tmux panes.
 - Connect visualization via Foxglove at ws://localhost:8765 (see details in the setup doc).
 
@@ -37,6 +36,18 @@ Read: [Docker Build](../real/3_docker_build.md) and [Simulation Setup](./2_setup
 	<!-- To change the video, replace EMFauA1CU8M with the new YouTube ID. -->
 	<!-- If you prefer privacy-enhanced mode, use: https://www.youtube-nocookie.com/embed/VIDEO_ID -->
 </div>
+
+## What the digital twin models
+
+| Part | In AgiSIM |
+|---|---|
+| Livox Mid-360 | The real sensor's non-repetitive scan pattern, range noise and per-point time; optional emulated Livox IMU |
+| Optical flow and range | Emulated ARK Flow MR, sent to PX4 like the real sensor |
+| Cameras | Four fisheye cameras at the landing gear, stitched into one 10 Hz panorama as on the drone |
+| Wind | Mean wind, gusts and local drafts, acting through the drone's drag |
+| Ground effect | Extra thrust per rotor close to the floor, a table or a step |
+
+Wind and ground effect are off by default. See [Simulation options](./2_setup_sim.md#simulation-options).
 
 ## Next steps
 - Continue to [Autonomy Quick Guide](../autonomy/index.md)

@@ -20,7 +20,7 @@ This guide provides the complete step-by-step procedure to implement the two cri
 │   (10 Hz Cloud + 200Hz IMU│────►│  NIC RX Ring Buffer: 4096 Descriptors                   │
 └───────────────────────────┘ UDP │  Network Backlog: 10,000 packets                        │
                               eth │                                                         │
-                                  │  MicroXRCEAgent (Baud: 921600 / Low-Latency Mode)       │
+                                  │  MicroXRCEAgent (Baud: 1500000 / Low-Latency Mode)      │
 ┌───────────────────────────┐     │  /dev/ttyTHS2 (Tegra High-Speed UART)                   │
 │   PX4 Flight Controller   │────►│  ▲                                                      │
 │   (TELEM2 / DDS Client)   │UART │  │                                                      │
@@ -158,11 +158,11 @@ setserial -g /dev/ttyTHS2
 
 ### 2.2 Micro-XRCE-DDS Agent Setup on Jetson
 
-Run the Micro-XRCE-DDS Agent at **921600 baud** (or up to 2,000,000 baud if PX4 hardware allows).
+Run the Micro-XRCE-DDS Agent at **1500000 baud**. This is the rate used on the drone; it must match `SER_TEL2_BAUD` in PX4.
 
 #### Run Interactively:
 ```bash
-MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 921600 -v 4
+MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 1500000 -v 4
 ```
 
 #### Make Micro-XRCE-DDS Agent a Persistent System Service:
@@ -179,7 +179,7 @@ MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 921600 -v 4
 
    [Service]
    Type=simple
-   ExecStart=/usr/local/bin/MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 921600
+   ExecStart=/usr/local/bin/MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 1500000
    Restart=always
    RestartSec=2
    CPUSchedulingPolicy=rr
@@ -209,7 +209,7 @@ Connect the PX4 port (typically **TELEM2**) to the Jetson `/dev/ttyTHS2` RX/TX p
 | Parameter | Value | Description |
 |---|---|---|
 | `UXRCE_DDS_CFG` | `TELEM2` (or `102`) | Assigns uXRCE-DDS Client to TELEM2 serial port |
-| `SER_TEL2_BAUD` | `921600 8N1` | Sets TELEM2 baud rate to 921,600 |
+| `SER_TEL2_BAUD` | `1500000 8N1` | Sets the TELEM2 baud rate to 1,500,000 |
 | `UXRCE_DDS_PRT` | `0` (Default) | Client Domain ID |
 | `UXRCE_DDS_KEY` | `0` (Default) | Client Key |
 
@@ -228,7 +228,7 @@ uxrce_dds_client status
 *Expected Output:*
 ```text
 INFO  [uxrce_dds_client] Running, Connected: yes
-INFO  [uxrce_dds_client] Device: /dev/ttyS3, Baudrate: 921600
+INFO  [uxrce_dds_client] Device: /dev/ttyS3, Baudrate: 1500000
 INFO  [uxrce_dds_client] Received: ... bytes, Sent: ... bytes
 ```
 
@@ -251,6 +251,6 @@ ros2 topic hz /drone0/livox/imu
 - [ ] `ethtool -g eth0` shows RX ring buffer set to `4096`.
 - [ ] `/dev/ttyTHS2` has `low_latency` flag set via udev or `setserial`.
 - [ ] Jetson user has access to `dialout` and `tty` groups.
-- [ ] PX4 parameters `UXRCE_DDS_CFG` and `SER_TEL2_BAUD` set to `TELEM2` and `921600`.
-- [ ] `MicroXRCEAgent` running at 921600 baud with real-time priority.
+- [ ] PX4 parameters `UXRCE_DDS_CFG` and `SER_TEL2_BAUD` set to `TELEM2` and `1500000`.
+- [ ] `MicroXRCEAgent` running at 1500000 baud with real-time priority.
 - [ ] Zero packet errors reported in `netstat -su` and `uxrce_dds_client status`.

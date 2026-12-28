@@ -10,6 +10,18 @@ Use this page to navigate AgiUI workflows for teleoperation, supervision, and au
 
 ![AgiUI interface](../../../assets/images/ui/agiui.png)
 
+## Available today: Foxglove
+
+The mission interfaces described below are in development. Until then, watch the drone in [Foxglove](https://app.foxglove.dev/):
+
+| | Start | Connect to |
+|---|---|---|
+| Simulation | `runagi --foxglove` | `ws://localhost:8765` |
+| Drone | `runagi --foxglove` in the container on the Jetson | `ws://<drone IP>:8765` |
+
+- **On the drone** the view is read-only: camera panorama, LiDAR map and scan, path, time sync and battery. It needs about 2 MB/s and cannot send commands.
+- **In simulation**, `runagi --planner` opens a tool for drawing scan paths. It never starts the mission by itself.
+
 ## Teleoperation
 
 - Safety RC as manual failsafe.

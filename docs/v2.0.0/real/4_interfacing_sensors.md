@@ -26,39 +26,49 @@ Parameters changed from the PX4 v1.17.0 defaults on the tested drone. Calibratio
 | | `CA_ROTOR1_PX` / `_PY` | -0.10 / -0.13 | |
 | | `CA_ROTOR2_PX` / `_PY` / `_KM` | 0.10 / -0.13 / -0.05 | |
 | | `CA_ROTOR3_PX` / `_PY` / `_KM` | -0.10 / 0.13 / -0.05 | |
-| Outputs | `PWM_MAIN_FUNC1-4` | 101-104 | Motors 1-4 (ESCs on MAIN). Tentative; see note |
-| | `PWM_MAIN_MIN1-4` / `PWM_MAIN_MAX1-4` | 1100 / 1900 | Tentative; see note |
+| Outputs | `PWM_MAIN_FUNC1-4` | 101-104 | Motors 1-4 (ESCs on MAIN). Order and direction checked with the QGroundControl motor test |
+| | `PWM_MAIN_MIN1-4` / `PWM_MAIN_MAX1-4` | 1100 / 1900 | |
 | | `PWM_AUX_FUNC5` | 2064 | AUX5 = PPS input (time sync) |
 | Battery | `BAT1_N_CELLS` | 6 | |
 | | `BAT1_V_CHARGED` / `BAT1_V_EMPTY` | 4.2 / 3.5 | |
-| | `BAT1_A_PER_V` / `BAT1_V_DIV` | 17.0 / 12.27 | Calibrate against a multimeter |
-| | `BAT_CRIT_THR` / `BAT_EMERGEN_THR` | 0.10 / 0.05 | |
+| | `BAT1_CAPACITY` | 4500 | mAh |
+| | `BAT1_A_PER_V` / `BAT1_V_DIV` | 34.23 / 12.20 | Specific to each vehicle: calibrate against a clamp meter and a multimeter |
+| | `BAT_V_OFFS_CURR` / `BAT1_R_INTERNAL` | -0.0708 / 0.065 | From the same calibration |
+| | `BAT_AVRG_CURRENT` | 25 | A |
+| | `BAT_LOW_THR` / `BAT_CRIT_THR` / `BAT_EMERGEN_THR` | 0.25 / 0.15 / 0.05 | |
 | | `COM_LOW_BAT_ACT` | 2 | Land |
 | RC | `RC_MAP_THROTTLE` / `YAW` / `PITCH` / `ROLL` | 1 / 2 / 3 / 4 | |
 | | `RC_MAP_FLTMODE` / `ARM_SW` / `LOITER_SW` / `OFFB_SW` / `KILL_SW` | 5 / 6 / 7 / 8 / 9 | |
 | | `MAN_ARM_GESTURE` | 0 | Arm with the switch only |
-| Flight modes | `COM_FLTMODE1-6` | 1, 2, 10, 100, 101, 11 | Altitude, Position, Takeoff, External 1, External 2, Land, on RC channel 5. External 1 is *AgiPix Auto* while agipix_auto runs; External 2 is reserved and nothing registers it yet. Stabilized is deliberately not on the switch |
+| Flight modes | `COM_FLTMODE1-6` | 1, 2, 10, 100, 8, 11 | Altitude, Position, Takeoff, External 1, Stabilized, Land, on RC channel 5. External 1 is *AgiPix Auto* while agipix_auto runs. Stabilized needs no position estimate, so it is the manual fallback |
 | Uplink (Jetson) | `UXRCE_DDS_CFG` | 102 | TELEM2 |
 | | `SER_TEL2_BAUD` | 1500000 | |
 | | `UXRCE_DDS_DOM_ID` | 5 | |
 | | `UXRCE_DDS_SYNCC` / `UXRCE_DDS_SYNCT` | 1 / 1 | |
 | | `UXRCE_DDS_TX_TO` | 5 | |
+| | `UXRCE_DDS_PTCFG` | 1 | Localhost only; see [DDS stays on the Jetson](#dds-stays-on-the-jetson) |
 | | `MAV_0_MODE` | 7 | |
 | | `MAV_PROTO_VER` | 2 | |
 | ESP32 link | `MAV_1_CONFIG` / `MAV_1_MODE` | 202 (GPS2) / 11 | |
 | | `SER_GPS2_BAUD` | 57600 | |
 | CAN sensors | `UAVCAN_ENABLE` | 2 | |
-| | `UAVCAN_SUB_FLOW` / `UAVCAN_SUB_RNG` | 1 / 1 | HereFlow |
+| | `UAVCAN_SUB_FLOW` / `UAVCAN_SUB_RNG` | 1 / 1 | ARK Flow MR |
+| | `UAVCAN_RNG_MIN` / `UAVCAN_RNG_MAX` | 0.08 / 50 | m, range of the ARK Flow MR |
+| | `SENS_FLOW_ROT` | 0 | |
+| | `SENS_FLOW_MINHGT` / `SENS_FLOW_MAXHGT` / `SENS_FLOW_MAXR` | 0.08 / 50 / 7.4 | |
 | | `UAVCAN_SUB_GPS` / `UAVCAN_SUB_GPS_R` / `UAVCAN_SUB_MAG` | 0 / 0 / 0 | |
 | GPS-denied | `SYS_HAS_GPS` | 0 | |
 | | `GPS_1_CONFIG` | 0 | |
 | | `EKF2_GPS_CTRL` | 0 | |
 | | see the time-sync / EKF2 table below | | |
 | EKF2 | `EKF2_MULTI_IMU` | 3 | |
-| | `EKF2_RNG_A_HMAX` / `EKF2_RNG_FOG` | 10 / 1.0 | |
-| | `EKF2_OF_POS_X` | -0.115 | |
+| | `EKF2_RNG_A_HMAX` / `EKF2_RNG_FOG` | 0.3 / 1.0 | See [Height over obstacles](#height-over-obstacles) |
+| | `EKF2_GND_MAX_HGT` | 0.2 | See the same section |
+| | `EKF2_OF_POS_X` / `_Y` / `_Z` | -0.015 / 0.0115 / 0.108 | Flow sensor, measured from the Cube's IMU |
+| | `EKF2_RNG_POS_X` / `_Y` / `_Z` | -0.0128 / -0.0099 / 0.112 | Range sensor, same reference |
+| | `EKF2_MIN_RNG` | 0.122 | |
 | | `EKF2_GPS_POS_X` / `_Z` | -0.055 / -0.05 | |
-| | `EKF2_RNG_CTRL` / `EKF2_OF_CTRL` | 0 / 0 | |
+| | `EKF2_RNG_CTRL` / `EKF2_OF_CTRL` | 0 / 0 | Flow and range are published and logged but not fused yet |
 | | `EKF2_NOAID_TOUT` | 2 s | |
 | Sensors | `IMU_GYRO_RATEMAX` / `IMU_INTEG_RATE` | 800 / 250 | |
 | | `SENS_IMU_MODE` | 0 | |
@@ -72,14 +82,17 @@ Parameters changed from the PX4 v1.17.0 defaults on the tested drone. Calibratio
 | | `MPC_TKO_SPEED` | 0.8 | m/s |
 | | `MPC_XY_CRUISE` | 1.0 | m/s |
 | | `MPC_MAN_TILT_MAX` | 25 | Degrees |
+| | `MPC_ALT_MODE` | 0 | Hold altitude, do not follow the terrain |
 | Mission | `MIS_TAKEOFF_ALT` | 1.5 | |
 | | `NAV_ACC_RAD` | 2.0 | |
 | Tuning | `MC_AT_EN` | 1 | |
 | | `SYS_VEHICLE_RESP` | -0.46 | Sets the `MPC_ACC_*` / `MPC_JERK_*` values |
 | | `MPC_MAN_Y_MAX` / `MPC_MAN_Y_TAU` | 158 / 0.32 | |
-| Logging | `SDLOG_PROFILE` | 3 | |
+| Logging | `SDLOG_PROFILE` | 19 | |
+| | `SYS_USB_AUTO` | 1 | Lets QGroundControl download logs over USB, with the flight battery disconnected |
+| | `SENS_MAG_AUTOCAL` | 0 | The compass is not used |
 
-> **Note:** the failsafe, speed-limit, battery-threshold and logging values were set on the drone and read back on 2026-11-09. Rows marked "tentative" are awaiting the QGroundControl motor test.
+> **Note:** the failsafe, speed-limit, battery-threshold and logging values were set on the drone and read back; the table matches the drone's parameters of 2026-12-08.
 
 Parameters set for the time sync and the GPS-denied EKF2 setup (2026-11):
 
@@ -107,6 +120,16 @@ Why not the compass:
 
 So: **NED + no compass**.
 
+
+### Height over obstacles
+
+PX4 can use the downward range sensor to follow the ground. Over a box or a table the drone would then climb. In simulation it rose by up to 0.8 m over a 0.5 m box. Three settings keep the height steady:
+
+- `MPC_ALT_MODE` 0: hold altitude instead of following the terrain.
+- `EKF2_RNG_A_HMAX` 0.3: use the range sensor for height only close to the ground. PX4's documented minimum is higher, so check this value after every PX4 update.
+- `EKF2_GND_MAX_HGT` 0.2: with the default 0.5, the simulated drone sank into a box when the vision odometry was lost at 0.5 m height.
+
+With these settings, and range fusion switched on, the simulated drone stayed within 6 cm of its height over the box, and within 10 cm after the vision odometry was lost.
 
 ### Hardware wiring
 The Px4 serial runs TTL level logic and the connecttech Hadron carier runs Rs-232 level logic. We need to use [RS-232 To TTL Conveter (MAX3232IDR)](https://www.seeedstudio.com/RS-232-To-TTL-Conveter-MAX3232IDR-p-2851.html?srsltid=AfmBOoorzzVt8cIBUow6n3hfHMCEcNNeEVksGzzTceETeoXjmvNJLtpT) to establish connection.
@@ -192,7 +215,7 @@ Flash the `.px4` with QGC's **Custom Firmware** option (above). Parameters are k
 ### Verify connection
 To verify hardware level connections use ```minicom```. Set (Using the QgrundControl Parameter editer) and change port number and baudrates accordingly.
 ```bash
-minicom -D /dev/ttyTHS2 -b 921600 -o -8
+minicom -D /dev/ttyTHS2 -b 1500000 -o -8
 ```
 
 #### MicroXRCE DDS Primary link -> THS2
@@ -213,7 +236,7 @@ According to the Fast RTPS documentation specify the ROS2 domain ID by adding th
     <rtps>
         .....
         <builtin>
-            <domainId>15</domainId>
+            <domainId>5</domainId>
         </buitin>
     </rtps>
 </participan
@@ -227,8 +250,18 @@ cmake ..
 make
 sudo make install
 sudo ldconfig /usr/local/lib/
-sudo MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 921600
+sudo MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 1500000
 ```
+The baud rate must match `SER_TEL2_BAUD`.
+
+#### DDS stays on the Jetson
+All ROS 2 nodes and the PX4 bridge run on the Jetson, so DDS traffic does not need to leave it. The stack limits it to the loopback interface. A lost LiDAR cable or a Wi-Fi dropout then cannot disturb the nodes on board.
+
+- **ROS 2 nodes:** a CycloneDDS configuration that uses only `lo`. The stack selects it automatically on the Jetson; `AGIPIX_DDS_SCOPE=all` turns the limit off.
+- **PX4 bridge:** `UXRCE_DDS_PTCFG` 1.
+
+As a result, `ros2 topic list` on another computer does not show the drone. Use Foxglove (`runagi --foxglove`) and QGroundControl instead.
+
 #### MavLink Secondary telemetry link -> THS1
 This link is for routing the Mavlink Trafic to a Ground station in the local network or to internet
 
@@ -473,6 +506,37 @@ v4l2-ctl -d /dev/video0 --list-formats-ext
 ```
 
 The camera should appear as a `/dev/videoN` device and list its MJPG/YUYV resolutions.
+
+### OAK-FFC-4P surround cameras
+
+The drone carries a Luxonis OAK-FFC-4P with four OV9782-W global-shutter fisheye cameras. The `agipix_oak` node stitches them into one 10 Hz panorama on the Jetson; the single camera images do not go over ROS 2 unless you ask for them.
+
+| Camera | OAK socket |
+|---|---|
+| Front left | CAM_B |
+| Front right | CAM_C |
+| Rear left | CAM_A |
+| Rear right | CAM_D |
+
+Keep the front pair on CAM_B and CAM_C: the OAK gives these two sockets the same exposure.
+
+1. On the Jetson **host**, allow access to the device:
+   ```bash
+   echo 'SUBSYSTEM=="usb", ATTRS{idVendor}=="03e7", MODE="0666"' | sudo tee /etc/udev/rules.d/80-movidius.rules
+   sudo udevadm control --reload-rules && sudo udevadm trigger
+   ```
+2. `runagi` starts the cameras on the drone (`AGIPIX_OAK=false` leaves them off). To start only the cameras in the container:
+   ```bash
+   ros2 launch agipix_oak oak_panorama.launch.py namespace:=drone0
+   ```
+3. Check the rate: `ros2 topic hz /drone0/splat/preview` shows about 10 Hz.
+
+- **Synchronisation:** the OAK triggers its own four cameras together (FSIN). The spread between them is 0.03 ms.
+- **USB:** the node uses USB 2, which is enough for this data rate. USB 3 failed with a long cable and worked with a short one.
+- **A camera is detected but sends no image?** Check its flat cable at both ends; a damaged cable looked exactly like this. Power the OAK off before you touch the cables.
+- **Health:** errors, dropped frames and chip temperature are reported on `/diagnostics`.
+
+The cameras are not calibrated yet.
 
 ### Realsense Cameras
 Install libraries on the host side for realsense cameras. This also installs udev rules for the camera

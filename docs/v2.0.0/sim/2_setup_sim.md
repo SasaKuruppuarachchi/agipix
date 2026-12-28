@@ -5,11 +5,14 @@ layout: doc
 # Setting Up the Agipix Simulation Environment
 
 ### Prerequisites for host PC
-- Ubuntu 22.04 or 24.04 (tested on 24.04)
-- NVIDIA GPU driver: see the [Isaac Sim 6.0.1 requirements](https://docs.isaacsim.omniverse.nvidia.com/6.0.1/installation/requirements.html) (tested with 580.178.04)
+- Ubuntu 24.04 (Isaac Sim 6.3 no longer supports 22.04)
+- NVIDIA RTX GPU with 16 GB of memory or more, 32 GB of RAM or more
+- NVIDIA driver: 595.58.03 is the version NVIDIA tested with Isaac Sim 6.3. Agipix was validated on 580.196.07.
+- Disk: 26 GB for Isaac Sim and about 100 GB for the asset pack, plus about 170 GB of temporary space for the downloads (can be another disk)
+- `curl`, `unzip`, `tmux`
 
-### ROS2 Humble 
-&emsp; Follow the latest instructions at the [official page](https://docs.ros.org/en/humble/Installation.html)
+### ROS 2
+You do not need ROS 2 on the host. Isaac Sim brings its own ROS 2 libraries, and the autonomy stack runs in the [agidocker](https://github.com/SasaKuruppuarachchi/agidocker) container (ROS 2 Humble).
 
 ### tmux
 ```bash
@@ -23,133 +26,25 @@ wget https://raw.githubusercontent.com/SasaKuruppuarachchi/SasaKuruppuarachchi/m
 ```
 &emsp; go to .tmux.conf and edit line 12 "set -g prefix \`". This charactor "\`" depends on your keyboard layout.
 
-# IsaacSIM Installation
-> Tested with Isaac Sim 6.0.1. [Quick install guide](https://docs.isaacsim.omniverse.nvidia.com/6.0.1/installation/quick-install.html)
+# Isaac Sim and AgiSIM Installation
+> Tested with Isaac Sim 6.3.0. Isaac Sim 6.0.1 still works.
+
+AgiSIM contains the drone, the environments, the setup scripts and its own version of Pegasus Simulator. Do not install upstream Pegasus separately.
 
 ```bash
-mkdir isaac-sim
-cd isaac-sim/
-wget https://downloads.isaacsim.nvidia.com/isaac-sim-standalone-6.0.1-linux-x86_64.zip
-unzip "isaac-sim-standalone-6.0.1-linux-x86_64.zip" -d ~/isaacsim
-rm isaac-sim-standalone-6.0.1-linux-x86_64.zip # optionally clean install artifacts
-cd ~/isaacsim
-./post_install.sh
-```
-Setup environemnt vars
-```bash
-cat <<'EOF' >> ~/.bashrc
-
-# ---------------------------
-# ISAAC SIM SETUP
-# ---------------------------
-# Isaac Sim root directory
-export ISAACSIM_PATH="${HOME}/isaacsim"
-# Isaac Sim python executable
-export ISAACSIM_PYTHON="${ISAACSIM_PATH}/python.sh"
-# Isaac Sim app
-export ISAACSIM="${ISAACSIM_PATH}/isaac-sim.sh"
-
-# Define an auxiliary function to launch Isaac Sim or run scripts with Isaac Sim's python
-# This is done to avoid conflicts between ROS 2 and Isaac Sim's Python environment
-isaac_run() {
-
-    # ------------------
-    # === VALIDATION ===
-    # ------------------
-    if [ ! -x "$ISAACSIM_PYTHON" ]; then
-        echo "❌ IsaacSim python.sh not found at: $ISAACSIM_PYTHON"
-        return 1
-    fi
-    if [ ! -x "$ISAACSIM" ]; then
-        echo "❌ IsaacSim launcher not found at: $ISAACSIM"
-        return 1
-    fi
-
-    # -------------------------
-    # === CLEAN ENVIRONMENT ===
-    # -------------------------
-    # Unset ROS 2 environment variables to avoid conflicts with Isaac's Python 3.11
-    unset ROS_VERSION ROS_PYTHON_VERSION ROS_DISTRO AMENT_PREFIX_PATH COLCON_PREFIX_PATH PYTHONPATH CMAKE_PREFIX_PATH
-
-    # Remove ROS 2 paths from LD_LIBRARY_PATH if present
-    local ros_paths=("/opt/ros/humble" "/opt/ros/jazzy" "/opt/ros/iron")
-    for ros_path in "${ros_paths[@]}"; do
-        export LD_LIBRARY_PATH=$(echo "$LD_LIBRARY_PATH" | tr ':' '\n' | grep -v "^${ros_path}" | paste -sd':' -)
-    done
-
-    # -----------------------------
-    # === UBUNTU VERSION CHECK ===
-    # -----------------------------
-
-    if [ -f /etc/os-release ]; then
-        UBUNTU_VERSION=$(grep "^VERSION_ID=" /etc/os-release | cut -d'"' -f2)
-    fi
-
-    # If Ubuntu 24.04 -> use the Isaac Sim internal ROS2 Jazzy (ROS2 Jazzy bridge)
-    if [[ "$UBUNTU_VERSION" == "24.04" ]]; then
-        export ROS_DISTRO=jazzy
-        export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
-        export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:${ISAACSIM_PATH}/exts/isaacsim.ros2.bridge/jazzy/lib"
-        echo "🧩 Detected Ubuntu 24.04 -> Using ROS_DISTRO=jazzy"
-    # If Ubuntu 22.04 -> use the Isaac Sim internal ROS2 Humble (ROS2 Humble bridge)
-    else
-        export ROS_DISTRO=humble
-        export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
-        export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:${ISAACSIM_PATH}/exts/isaacsim.ros2.bridge/humble/lib"
-        echo "🧩 Detected Ubuntu ${UBUNTU_VERSION:-unknown} -> Using ROS_DISTRO=humble"
-    fi
-
-    # ---------------------
-    # === RUN ISAAC SIM ===
-    # ---------------------
-    if [ $# -eq 0 ]; then
-        # No args → Launch full Isaac Sim GUI
-        echo "🧠 Launching Isaac Sim GUI..."
-        "${ISAACSIM}"
-
-    elif [[ "$1" == --* ]]; then
-        # Arguments start with "--" → pass them to Isaac Sim executable
-        echo "⚙️  Launching Isaac Sim with options: $*"
-        "${ISAACSIM}" "$@"
-
-    elif [ -f "$1" ]; then
-        # First argument is a Python file → run with Isaac Sim's Python
-        local SCRIPT_PATH="$1"
-        shift
-        echo "🚀 Running Python script with Isaac Sim: $SCRIPT_PATH"
-        "${ISAACSIM_PYTHON}" "$SCRIPT_PATH" "$@"
-
-    else
-        # Unrecognized input
-        echo "❌ Unknown argument or file not found: '$1'"
-        echo "Usage:"
-        echo "  isaac_run                 → launch GUI"
-        echo "  isaac_run my_script.py    → run script with IsaacSim Python"
-        echo "  isaac_run --headless ...  → launch IsaacSim with CLI flags"
-        return 1
-    fi
-}
-alias agisim="cd ~/workspace/raicam-ros/src/isaac_ros_common/ && ./run_sim.sh"
-export ROS_DOMAIN_ID=3
-export ROS_DISTRO=humble
-export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/sasa/isaacsim/exts/isaacsim.ros2.core/jazzy/lib
-
-EOF
-source ~/.bashrc
+cd ~ && git clone https://github.com/SasaKuruppuarachchi/AgiSIM.git --recursive
+cd ~/AgiSIM
+scripts/install_isaacsim.sh --with-assets      # add --downloads /path/on/another/disk if space is short
+echo 'source ~/AgiSIM/scripts/isaac_run.sh' >> ~/.bashrc && source ~/.bashrc
 ```
 
-Running IsaacSIM
+The script downloads Isaac Sim and its asset pack, checks them, installs to `~/isaacsim-6.3.0`, registers the Mid-360 lidar and installs the Pegasus extension. If it is interrupted, run it again.
 
+- **Asset pack already on disk?** Leave out `--with-assets`.
+- **Isaac Sim already installed?** Run `scripts/setup_isaacsim.sh --path DIR` to do only the AgiSIM part.
 
-### Nucleus Server
-> Depreciated
-
-&emsp; [Download](https://docs.omniverse.nvidia.com/install-guide/latest/workstation-install.html) and install Omniverse Launcher and install [Nucleus Server](https://docs.omniverse.nvidia.com/launcher/latest/workstation-launcher.html#collaboration-tab)
-&emsp; Go to the library and install ISAACSIM.
-
-### Enable ROS2 extension
-&emsp; Open IsaacSIM > Window > Extension > ROS2 bridge – enable (Autoload)
+> [!NOTE]
+> The first start compiles shaders for about 10 minutes. The simulation looks frozen meanwhile. Later starts take about 15 seconds.
 
 ### Installing Qgroundcontrol (for PX4 based implementations)
 &emsp; Follow the latest instructions at the [official page](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/getting_started/download_and_install.html)
@@ -222,7 +117,7 @@ To synchronise the time stamps with the simulator we need to set the parameter [
 2. Paste the following line before ´#Autostart ID´
 ```bash
 param set-default UXRCE_DDS_SYNCT 0
-param set-default UXRCE_DDS_DOM_ID 3
+param set-default UXRCE_DDS_DOM_ID 5
 ```
 3. Rebuild the firmware
 ```bash
@@ -232,63 +127,6 @@ make px4_sitl_default none
 ```
 4. Make sure to set the parameter `use_sim_time` (of each ROS2 node) to `true`
 
-### Pegusus simulaotor
-AgiSIM ships its own modified Pegasus Simulator in `extensions/pegasus.simulator` (version 6.0.0, ported to Isaac Sim 6.0). Install that one; do not install upstream Pegasus separately.
-
-&emsp; Cloning into the repo and the assets
-```bash
-cd $HOME
-git clone https://github.com/SasaKuruppuarachchi/AgiSIM.git --recursive
-```
-&emsp; Installing the extension as a library
-
-```bash
-cd ~/isaacsim
-./python.sh -m pip install --editable  $HOME/AgiSIM/extensions/pegasus.simulator
-```
-
-> [!NOTE]
-> For the first time, launching Isaac Sim takes a very long time.
-> Isaac Sim must be fully launched to spawn the robot.
-
-### Enabling Pegasus Simulator in Isaacsim (First Operation)
-
-1. Launch ``isaac_run`` application.
-
-2. Open the Window->extensions on the top menubar inside Isaac Sim.
-   ![Isaac Sim Window menu with the Extensions entry](https://github.com/PegasusSimulator/PegasusSimulator/blob/main/docs/_static/extensions_menu_bar.png?raw=1)
-
-3. On the Extensions manager menu, we can enable or disable extensions. By pressing the settings button, we can 
-add a path to the Pegasus-Simulator repository.
-
-   ![Isaac Sim Extensions manager with the settings button](https://github.com/PegasusSimulator/PegasusSimulator/blob/main/docs/_static/extensions_widget.png?raw=1)
-
-4. The path inserted should be the path to the repository followed by ``/extensions``.
-
-   ![Adding the Pegasus Simulator extensions path](https://github.com/PegasusSimulator/PegasusSimulator/blob/main/docs/_static/ading_extension_path.png?raw=1)
-
-
-5. After adding the path to the extension, we can enable the Pegasus Simulator extension on the third-party tab.
-
-   ![Pegasus Simulator listed under third-party extensions](https://github.com/PegasusSimulator/PegasusSimulator/blob/main/docs/_static/pegasus_inside_extensions_menu.png?raw=1)
-
-
-When enabling the extension for the first time, the python requirements should be install automatically for the build in 
-``ISAACSIM_PYTHON`` , and after a few seconds, the Pegasus widget GUI should pop-up.
-
-6. The Pegasus Simulator window should appear docked to the bottom-right section of the screen.
-
-   ![Pegasus Simulator window docked in Isaac Sim](https://github.com/PegasusSimulator/PegasusSimulator/blob/main/docs/_static/pegasus_gui_example.png?raw=1)
-
-## Post setups
-The helper script will do following tasks:
-- Setup the environment variables for IsaacSim and ROS2 bridge
-- download the required assets for the simulation
-- setup lidar assets and the required configuration files for the simulation
-```bash
-cd $HOME/AgiSIM/scripts
-./setup_isaacsim.sh
-```
 #### MicroXRCE DDS Primary link -> udp8
 
 and launching ```agidocker```
@@ -307,7 +145,7 @@ According to the Fast RTPS documentation specify the ROS2 domain ID by adding th
     <rtps>
         .....
         <builtin>
-            <domainId>3</domainId>
+            <domainId>5</domainId>
         </buitin>
     </rtps>
 </participan
@@ -336,8 +174,8 @@ Follow the next steps
 
 1. Open a new terminal to launch the simulator
    ```bash
-   cd $HOME/AgiSIM/scripts && ./run_sim.sh
-   # press ENTER after moving to the right pane to launch IsaacSim
+   agisim                                                              # tmux with Isaac Sim and QGroundControl
+   python3 ~/AgiSIM/examples/8_agipix_launch.py --environment AKW_C    # only the simulator, no window
    ```
 
 2. In a new terminal run the docker container
@@ -353,6 +191,49 @@ Follow the instructions in the top right pane of docker tmux window
 
    1. Open up a [Foxglow](https://app.foxglove.dev/) account and navigate to the dashboard
    2. Open connection with "ws://localhost:8765"
+
+## Simulation options
+
+`python3 ~/AgiSIM/examples/8_agipix_launch.py --help` lists everything. The most useful options:
+
+| Option | Effect |
+|---|---|
+| `--environment NAME` | World: industrial interiors (`AKW_C`, `AKW_2F`), `Hospital`, `Office`, `Full Warehouse` and several forests (`FOREST_PINE_HILLS`, ...) |
+| `--gui` | Show the Isaac Sim window (default: no window) |
+| `--lidar-profile Mid_360_NR` | The real Mid-360's non-repetitive scan; default on Isaac Sim 6.3. `Mid_360` is a simpler 40-line pattern |
+| `--livox-imu` | Publish an emulated Mid-360 IMU at 200 Hz |
+| `--flow` | Emulate the ARK Flow MR (optical flow and range) and set PX4 up for it |
+| `--splat-mode` | Replace the RealSense with the four fisheye cameras and publish the stitched panorama |
+| `--record-video DIR` | Record a chase view and the onboard cameras (needs `--splat-mode`) |
+| `--wind FILE.json` | Wind; see below |
+| `--ground-effect [FILE.json]` | Extra rotor thrust close to surfaces; see below |
+| `--preflight` | Check the installation without starting Isaac Sim |
+
+### Wind
+
+The wind acts through the drone's drag. This file gives 6 m/s from the south-west with random gusts:
+
+```json
+{
+  "mean": [5.2, 3.0, 0],
+  "gust": {"std": [1.5, 1.5, 0.75], "tau": 1.0, "seed": 1}
+}
+```
+
+You can also add single gusts (`events`) and local fields such as a draft through a doorway (`zones`). All keys are described at the top of `examples/agipix_wind.py`. The drag values are assumptions; they have not been measured on the real drone.
+
+### Ground effect
+
+Close to a surface, a rotor produces more thrust. AgiSIM uses the published quadrotor model of [Sánchez-Cuevas et al. (2017)](https://doi.org/10.1155/2017/1823056), evaluated for each rotor with the height of the surface below it, so a tilted drone and a landing on an edge are covered too. On Agipix the model gives:
+
+| Height of the feet | Extra thrust |
+|---|---|
+| On the ground | 7 % |
+| 10 cm | 4 % |
+| 20 cm | 2 % |
+| 50 cm | below 1 % |
+
+It therefore matters only for takeoff and landing. The strength on the real drone has not been measured; set `"gain"` in the settings file to try a stronger effect.
 
 Now we are ready for autonomy setup. See [Instructions](../autonomy/1_perception.md) to continue.
 

@@ -20,7 +20,7 @@ Use this page to jump into the full real-platform bring-up flow, from mechanical
 - Print TPU parts from the STL set (recommended: 0.2 mm layers, 40% infill; higher for bushings).
 - Assemble frame, power, ESCs, motors, RC receiver, and flight controller (CubePilot Cube Orange+ Mini set). Telemetry runs over Wi-Fi from the Jetson.
 - Complete low‑level checks and a brief manual flight validation.
-- Mount compute (Jetson Orin NX 16 GB + Hadron), antennas, wiring, and sensor cage (Livox Mid‑360, optional RGB/RGB‑D).
+- Mount compute (Jetson Orin NX 16 GB + Hadron), antennas, wiring, and sensor cage (Livox Mid‑360, surround cameras, optional RGB‑D).
 
 Current onboard hardware (full list with prices in the [BOM](../../../bom.md)):
 
@@ -29,12 +29,12 @@ Current onboard hardware (full list with prices in the [BOM](../../../bom.md)):
 | Compute | NVIDIA Jetson Orin NX 16 GB on ConnectTech Hadron (Dual MIPI) carrier, JetPack 6.2.1 / L4T R36.4.4 (real-time CTI BSP) |
 | Storage / network | WD_BLACK SN770M 1 TB NVMe (M.2 2230), Intel Wireless-AC 9260 Wi-Fi/BT (M.2), Ethernet on the carrier |
 | Flight controller | CubePilot Cube Orange+ (Mini set, with Power Brick Mini), PX4 v1.17.0 |
-| Optical flow | CubePilot HereFlow (flow + short-range ToF lidar) on DroneCAN |
+| Optical flow | ARK Flow MR (flow + ToF range sensor, 0.08 to 50 m) on DroneCAN, port CAN2. It replaced the CubePilot HereFlow |
 | LiDAR | Livox Mid-360 |
 | PX4 link | RS-232 to TTL converter (MAX3232) on the Jetson–PX4 DDS serial link |
 | Time sync | Software PTP (`ptp4l`) from the Jetson to the LiDAR; DFRobot FireBeetle 2 ESP32-S3 as fallback (PPS + GPRMC) and 10 Hz camera trigger |
-| Radio | FrSky Archer Plus SR12+ RC receiver; telemetry over Wi-Fi (no telemetry radio) |
-| Cameras | USB webcam; optional Arducam OG02B10 (RGB) and Intel RealSense D455 (RGB‑D) |
+| Radio | FrSky Archer Plus R10+ RC receiver (ACCESS, SBUS to the Cube); telemetry over Wi-Fi (no telemetry radio) |
+| Cameras | Luxonis OAK-FFC-4P with four OV9782-W fisheye cameras at the landing gear; USB webcam; optional Intel RealSense D455 (RGB‑D) |
 
 ![Exploded view of the Agipix airframe with labelled components](../../../assets/images/exploded_labeled.jpg)
 
@@ -52,7 +52,7 @@ Read: [Flashing Hardware](./2_flashing_hardware.md)
 
 ## 3) PX4 and Sensor Interfacing
 - PX4 low-level control wiring and DDS interface setup.
-- LiDAR, monocular camera, and optional RGB-D sensor integration.
+- LiDAR, optical flow, surround cameras and optional RGB-D sensor integration.
 
 Read: [Interfacing Sensors](./4_interfacing_sensors.md)
 

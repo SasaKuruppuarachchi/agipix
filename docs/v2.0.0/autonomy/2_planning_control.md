@@ -52,6 +52,19 @@ SUPER plans only to a goal; the mission layer decides what the goal is. A missio
 - Without GPS, PX4's Hold and Return modes cannot run, so failsafes end in Land. Indoors, the horizontal speed is capped at 2 m/s. See [Interfacing PX4 and Sensors](../real/4_interfacing_sensors.md) for the parameters.
 - PX4's EKF2 fuses the selected odometry as external vision; see [Perception](./1_perception.md).
 
+### Wind, landing and odometry gaps
+
+These functions are off by default in the code. The simulation profiles for waypoint missions, and for exploring the industrial interior (`gt_explore_progress`), switch them on. They have been tested in simulation only.
+
+| Parameter (`auto.`) | Simulation value | What it does |
+|---|---|---|
+| `mpc_disturbance_tau_s`, `mpc_disturbance_limit_xy` | 2.0 s, 2.5 m/s² | The controller estimates steady disturbances, such as wind or a wrong thrust value, and corrects them |
+| `descent_speed` | 0.5 m/s | The MPC flies the descent to the pad and PX4 Land does only the touchdown. With 0, PX4 Land descends from hover height and drifts with the wind |
+| `mpc_coast_max_age_s` | 1.0 s | The controller bridges short gaps in the odometry instead of stopping |
+
+- **Ground effect:** the descent aims 10 cm below the pad, so the drone does not hang on the air cushion just above the ground.
+- **Landing time limit:** if wind keeps the drone off the exact spot, it lands after 5 s within 20 cm of home, or after 15 s within 1 m. This is always on.
+
 ## Simulation and the drone
 
 | | Simulation (AgiSIM) | Drone |
@@ -62,7 +75,7 @@ SUPER plans only to a goal; the mission layer decides what the goal is. A missio
 | PX4 link | uXRCE-DDS over UDP, simulation time | uXRCE-DDS over serial, wall time |
 | Vehicle model | idealised rotors; the MPC uses the simulated vehicle's mass and thrust | real airframe; MPC calibration not done yet |
 
-On the drone today, only the estimation side runs: the Livox driver, the LIO, the TF node, the PX4 bridge and the time-sync check. agipix_auto has not run on the drone yet.
+On the drone today, only the estimation side runs: the Livox driver, the LIO, the camera panorama, the TF node, the PX4 bridge, the time-sync check and the flight logger. Start it with `runagi --foxglove` in the container; see [User interface](../ui/index.md). agipix_auto has not run on the drone yet.
 
 ## Running it in simulation
 
@@ -91,6 +104,8 @@ ros2 service call /drone0/auto/return_home std_srvs/srv/Trigger '{}'  # optional
 | `--foxglove` | Start the Foxglove bridge on port 8765 |
 | `--planner` | Open the Foxglove scan-path planner instead; the mission never starts |
 | `-r` | Record a bag |
+| `--no-log` | Do not record a flight log. By default, agi_logger records one from arming to disarming |
+| `--log-diag` | Also record the full-rate diagnostic log |
 | `-d` | Dry run: shows the session without starting nodes |
 
 `AGIPIX_AUTO_START=false` keeps the mission from starting by itself; it starts when the start service is called. Open Foxglove at `ws://localhost:8765` to watch the flight.

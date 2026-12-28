@@ -1,6 +1,6 @@
 # Agipix Bill of Materials (BOM)
 
-**Estimated parts cost: ~€4,430 (prices checked 2026-11-07), including the battery (Tattu G-Tech 4500 mAh 6S 25C, ~€97); ~€4,330 without the battery. Adding the optional RGB and RGB-D cameras brings it to ~€5,150.** These totals leave out the carbon-fibre cutting service, tools, chargers, spares and shipping (see Excluded below).
+**Estimated parts cost: ~€4,390 (prices checked 2026-11-07; receiver 2026-11-30), including the battery (Tattu G-Tech 4500 mAh 6S 25C, ~€97); ~€4,290 without the battery. Adding the optional RGB and RGB-D cameras brings it to ~€5,110.** These totals leave out the carbon-fibre cutting service, tools, chargers, spares and shipping (see Excluded below).
 
 > **Prices checked on 2026-11-07; they change.** All prices are in **EUR**, one unit each, including VAT where the shop shows it. Lines marked `~` are estimates: a price converted from USD or GBP, a price taken from a search snippet, or a representative or equivalent part. US prices are converted at the ECB reference rate of 2026-11-06 (1 EUR = 1.1165 USD = 0.83415 GBP) and exclude EU import VAT and duty. Those lines total ~€478, so Finnish import VAT (25.5%) would add about €122.
 
@@ -10,13 +10,13 @@ Quantities are per vehicle/unit unless noted otherwise. `bom/BOM.md` is the cano
 
 | Category | Subtotal (EUR) |
 |---|---:|
-| Core flight platform (incl. battery ~€97) | ~891.22 |
+| Core flight platform (incl. battery ~€97) | ~852.98 |
 | Compute + autonomy sensors | ~3,041.09 |
 | Consumables and fabrication (excl. CF cutting) | ~497.40 |
-| **Estimated total, core build** | **~4,429.71** |
-| Core build without battery | ~4,332.81 |
+| **Estimated total, core build** | **~4,391.47** |
+| Core build without battery | ~4,294.57 |
 | Optional sensors | 716.44 |
-| **Estimated total incl. optional sensors** | **~5,146.15** |
+| **Estimated total incl. optional sensors** | **~5,107.91** |
 
 ## Core flight platform
 
@@ -26,7 +26,7 @@ Quantities are per vehicle/unit unless noted otherwise. `bom/BOM.md` is the cano
 | ESC | T-Motor F55A Pro II 3-6S 4-in-1 ESC | 1 | 102.90 | 102.90 | [fpv24.com](https://www.fpv24.com/en/t-motor/t-motor-f55a-pro-ii-6s-am32-esc) | 2026-11-07 | **Discontinued.** 4 x 55 A continuous, 75 A burst. ESC only: the F7 flight-controller board of the stack is not fitted (the Cube replaces it). Successor: T-Motor F55A Pro III 3-8S 4-in-1 ESC, [€128.90](https://www.drone-fpv-racer.com/en/f55a-pro-iii-4in1-esc-38s-am32-t-motor-11888.html). |
 | Motors | T-Motor Slatts 2306.3 1700KV Motor (Pink) | 4 | ~28.17 | ~112.68 | [hobbyrc.co.uk](https://www.hobbyrc.co.uk/t-motor-slatts-23063-1700kv-motor-grey) | 2026-11-07 | £23.50 each (Grey listing; Pink also sold). No EU stock found. |
 | Propeller | Azure Power SFP 5148 (pack of 4: 2 CW + 2 CCW) | 1 | 4.29 | 4.29 | [fpv24.com](https://fpv24.com/en/azure-power-5148-sfp-3-blatt-propeller) | 2026-11-07 | **Discontinued / unavailable** at all shops checked. Successor: any 5.1 in tri-blade with a similar pitch (not price-checked). |
-| Receiver | FrSky Archer Plus SR12+ | 1 | 94.99 | 94.99 | [lindinger.at](https://lindinger.at/en/RC-Electronics/RC-Systems/Receivers/FrSky-Empfaenger-Archer-Plus-SR12-2-4Ghz/9802174) | 2026-11-07 | |
+| Receiver | FrSky Archer Plus R10+ (ACCESS, OTA) | 1 | 56.75 | 56.75 | [tecnimodel.com](https://www.tecnimodel.com/en/frsky/21248-frsky-archer-r10-plus-10-channel-mini-receiver.html) | 2026-11-30 | Fitted unit confirmed from a photo (2026-11-30); the BOM listed an SR12+ before. SBUS to the Cube from one port. |
 | 6S lipo | Tattu G-Tech 4500 mAh 6S 25C (22.2 V) | 1 | ~96.90 | ~96.90 | [genstattu.com](https://genstattu.com/tattu-4500mah-22-2v-25c-6s1p-lipo-battery-pack-with-xt60-plug.html) | 2026-11-07 | US$108.19 at the manufacturer's US store (out of stock there; same price in stock at US retailers). Tattu/Grepow list this 4500 mAh 6S 25C pack as TAA45006S25X6 (XT60), without the G-Tech name. |
 | XT60 | Battery connector (Amass XT60, pair) | 3 | 1.39 | 4.17 | [rotorama.com](https://www.rotorama.com/product/xt60-konektory-10-paru) | 2026-11-07 | |
 | Battery straps | Tekno RC Battery Straps (1x center, 1x side, EB/ET48 2.0) TKR9019 | 1 | ~9.84 | ~9.84 | [teknorc.com](https://www.teknorc.com/?p=48524) | 2026-11-07 | US$10.99, snippet only. No EU shop found. |

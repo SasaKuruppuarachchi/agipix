@@ -9,7 +9,7 @@ wip: true
 
 ```bash
 # 1) Primary link test
-sudo MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 921600
+sudo MicroXRCEAgent serial --dev /dev/ttyTHS2 -b 1500000
 
 # 2) Secondary link test
 sudo systemctl status mavlink-router
@@ -23,8 +23,15 @@ sudo journalctl -u mavlink-router -f
 
 See [Hardware Synchronisation](./5_hardware_synchronisation.md).
 
+### Sensors and links
+- [ ] `runagi --foxglove` is running and Foxglove shows the drone at `ws://<drone IP>:8765`.
+- [ ] `/diagnostics` shows no errors, including the cameras.
+- [ ] PX4 receives data: `uxrce_dds_client status` shows a payload rx above 0 B/s. If it stays at 0 after a PX4 reboot, wait a minute, then restart the agent.
+- [ ] The LIO was not restarted since the last PX4 reboot. If it was, reboot PX4: if the drone was turned in between, PX4's heading stays wrong by that angle.
+
 ### Power and USB
 - [ ] On the flight battery, not a bench supply, before arming or running a motor test (props off for motor tests). See [Bench and bring-up notes](./4_interfacing_sensors.md#bench-and-bring-up-notes).
+- [ ] Battery reading in QGroundControl agrees with a multimeter.
 - [ ] The Cube USB cable was not plugged or unplugged while PX4 was powered.
 
 ### Todos:

@@ -48,6 +48,10 @@ The code will be released once the paper is submitted. See the [AGIptive-LIOM po
 - **Time:** on the drone, the LiDAR takes its time from a PTP master on the Jetson. The LIO starts only once the LiDAR clock is in sync. See [Hardware Synchronisation](../real/5_hardware_synchronisation.md).
 - **Driver and network setup:** see [Interfacing PX4 and Sensors](../real/4_interfacing_sensors.md).
 
+## Cameras
+
+Four fisheye cameras at the landing gear give a view all around the drone. The `agipix_oak` node runs on the Jetson, stitches them into one 1024 × 256 panorama at 10 Hz and publishes it as `/<ns>/splat/preview`. AgiSIM publishes the same topic, so the same Foxglove layout works for both. The cameras are not calibrated yet, so the panorama is for viewing only; navigation does not use it. Setup: [OAK-FFC-4P](../real/4_interfacing_sensors.md#oak-ffc-4p-surround-cameras).
+
 ## Odometry in PX4
 
 - EKF2 is set up for GPS-denied flight: no GPS, no magnetometer fusion, height and heading from external vision. The parameters and the reasons are in [Interfacing PX4 and Sensors](../real/4_interfacing_sensors.md#compass-and-ekf2-heading-gps-denied).

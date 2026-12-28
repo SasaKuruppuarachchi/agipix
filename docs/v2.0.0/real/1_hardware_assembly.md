@@ -68,10 +68,10 @@ In this step we setup following componenets before the low level test
 - Power: Tattu G-Tech 4500 mAh 6S 25C LiPo and the Power Brick Mini (part of the Cube Orange+ Mini set)
 - ESC: T-Motor F55A Pro II 4-in-1
 - Motors: T-Motor Slatts 2306.3 1700KV
-- Radio receiver: FrSky Archer Plus SR12+
+- Radio receiver: FrSky Archer Plus R10+ (ACCESS)
 - Telemetry: over Wi-Fi from the Jetson (no telemetry radio)
 - Flight controller: CubePilot Cube Orange+ Mini set (PX4 v1.17.0)
-- Optical flow: CubePilot HereFlow on DroneCAN
+- Optical flow: ARK Flow MR on DroneCAN (Cube port CAN2)
 
 Finally we do a seris of manual flight tests to verify
 
@@ -96,8 +96,8 @@ Now we are ready to Firmware setup. See [Instructions](./2_flashing_hardware.md)
 In this step we setup following componenets before attempting high level controls
 - Carbon Fibre Sensor Cage
 - Livox Mid-360 Lidar
-- USB webcam (currently fitted)
-- (Optional) Arducam OG02B10 global-shutter RGB camera
+- Luxonis OAK-FFC-4P with four OV9782-W fisheye cameras, one under each motor at the top of the landing gear, on 305 mm flat cables
+- USB webcam
 - (Optional) Intel RealSense D455 RGBD camera
 
 > **Note:** TODO: Detailed steps with images
