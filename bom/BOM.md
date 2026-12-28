@@ -1,8 +1,8 @@
 # Agipix Bill of Materials (BOM)
 
-**Estimated parts cost: ~€4,390 (prices checked 2026-11-07; receiver 2026-11-30), including the battery (Tattu G-Tech 4500 mAh 6S 25C, ~€97); ~€4,290 without the battery. Adding the optional RGB and RGB-D cameras brings it to ~€5,110.** These totals leave out the carbon-fibre cutting service, tools, chargers, spares and shipping (see Excluded below).
+**Estimated parts cost: ~€5,490 (prices checked 2026-11-07; receiver 2026-11-30; optical flow and surround cameras 2026-12-28), including the battery (Tattu G-Tech 4500 mAh 6S 25C, ~€97); ~€5,390 without the battery. Adding the optional RGB and RGB-D cameras brings it to ~€6,200.** These totals leave out the carbon-fibre cutting service, tools, chargers, spares and shipping (see Excluded below).
 
-> **Prices checked on 2026-11-07; they change.** All prices are in **EUR**, one unit each, including VAT where the shop shows it. Lines marked `~` are estimates: a price converted from USD or GBP, a price taken from a search snippet, or a representative or equivalent part. US prices are converted at the ECB reference rate of 2026-11-06 (1 EUR = 1.1165 USD = 0.83415 GBP) and exclude EU import VAT and duty. Those lines total ~€478, so Finnish import VAT (25.5%) would add about €122.
+> **Prices checked on the date in each row; they change.** All prices are in **EUR**, one unit each, including VAT where the shop shows it. Lines marked `~` are estimates: a price converted from USD or GBP, a price taken from a search snippet, or a representative or equivalent part. US prices are converted at the ECB reference rate of 2026-11-06 (1 EUR = 1.1165 USD = 0.83415 GBP) and exclude EU import VAT and duty. Those lines total ~€478, so Finnish import VAT (25.5%) would add about €122.
 
 Quantities are per vehicle/unit unless noted otherwise. `bom/BOM.md` is the canonical copy; the site page `bom.md` mirrors it.
 
@@ -11,12 +11,12 @@ Quantities are per vehicle/unit unless noted otherwise. `bom/BOM.md` is the cano
 | Category | Subtotal (EUR) |
 |---|---:|
 | Core flight platform (incl. battery ~€97) | ~852.98 |
-| Compute + autonomy sensors | ~3,041.09 |
+| Compute + autonomy sensors | ~4,136.69 |
 | Consumables and fabrication (excl. CF cutting) | ~497.40 |
-| **Estimated total, core build** | **~4,391.47** |
-| Core build without battery | ~4,294.57 |
+| **Estimated total, core build** | **~5,487.07** |
+| Core build without battery | ~5,390.17 |
 | Optional sensors | 716.44 |
-| **Estimated total incl. optional sensors** | **~5,107.91** |
+| **Estimated total incl. optional sensors** | **~6,203.51** |
 
 ## Core flight platform
 
@@ -45,7 +45,10 @@ Quantities are per vehicle/unit unless noted otherwise. `bom/BOM.md` is the cano
 | Wi-Fi/BT card | Intel Wireless-AC 9260 (9260NGW), M.2 2230 | 1 | 49.50 | 49.50 | [hinta.fi](https://hinta.fi/1401496/intel-wireless-ac-9260) | 2026-11-07 | **Discontinued** (Intel EOL, 2025). Successor: Intel AX210 (Wi-Fi 6E), [€25.90](https://www.jimms.fi/fi/Product/Show/174436). |
 | Wifi antenna | 146153-1150 - Joustava Wi-Fi 6E -antenni, 3.7 dBi, MHF4, 35mm, Liimakiinnitys, Molex | 2 | 3.82 | 7.64 | [digikey.fi](https://www.digikey.fi/en/products/result?keywords=146153-1150) | 2026-11-07 | The -1150 suffix is the 150 mm cable version. |
 | Lidar | Livox MID-360 | 1 | ~772.95 | ~772.95 | [mybotshop.de](https://www.mybotshop.de/Livox-Mid360S_1) | 2026-11-07 | Mid-360: n/a, not sold to Finland on the DJI store and no reputable EU listing found. Price shown is for the newer **Livox Mid-360S**; check driver and mount compatibility before substituting. |
-| Optical flow | CubePilot HereFlow (optical flow + short-range ToF lidar, DroneCAN) | 1 | 119.50 | 119.50 | [altigator.com](https://drones.altigator.com/hereflow-p-42706.html) | 2026-11-07 | Out of stock at the EU shops checked; supply looks intermittent. |
+| Optical flow | ARK Flow MR (PAA3905 optical flow + ToF range sensor, 0.08 to 50 m, DroneCAN) | 1 | 443.95 | 443.95 | [mybotshop.de](https://www.mybotshop.de/ARK-Flow-MR_2) | 2026-12-28 | Replaces the CubePilot HereFlow. CAN cable included. On order at the shop (8-10 working days). Manufacturer's US price: [US$350](https://arkelectron.com/product/ark-flow-mr/). |
+| Camera board | Luxonis OAK-FFC-4P (A00470) | 1 | 269.95 | 269.95 | [mybotshop.de](https://www.mybotshop.de/Luxonis-OAK-FFC-4P_1) | 2026-12-28 | Runs the four surround cameras. Includes a USB cable and a 5 V supply; cameras not included. |
+| Surround cameras | Luxonis OAK-FFC OV9782 W (colour, global shutter, wide angle) | 4 | 119.95 | 479.80 | [mybotshop.de](https://www.mybotshop.de/Luxonis-OAK-FFC-OV9782-W_1) | 2026-12-28 | One under each motor at the top of the landing gear. |
+| Camera cables | Molex Premo-Flex 15020-0291, 26-way FFC, 0.5 mm pitch, 305 mm, same-side contacts | 4 | 5.35 | 21.40 | [digikey.fi](https://www.digikey.fi/en/products/result?keywords=0150200291) | 2026-12-28 | The 15 cm cables sold with some OAK sets are too short for this frame. VAT not stated. |
 | RS-232 to TTL converter | Seeed Studio RS-232 To TTL Converter (MAX3232IDR), 103990363 | 1 | 4.34 | 4.34 | [eu.robotshop.com](https://eu.robotshop.com/products/seeedstudio-rs-232-to-ttl-converter-max3232idr) | 2026-11-07 | On the Jetson-PX4 DDS serial link. VAT not stated. |
 | Time-sync board | DFRobot FireBeetle 2 ESP32-S3 (DFR0975) | 1 | 22.18 | 22.18 | [digikey.fi](https://www.digikey.fi/en/products/detail/dfrobot/DFR0975/20500154) | 2026-11-07 | PPS + GPRMC for the LiDAR; see `docs/real/5_hardware_synchronisation.md`. |
 | USB camera | Vitade AF USB webcam (autofocus, 1080p) | 1 | n/a | n/a | — | 2026-11-07 | n/a: exact model not identified (likely Vitade 960A), and it is sold only on Amazon, which could not be checked. |
@@ -77,6 +80,7 @@ Quantities are per vehicle/unit unless noted otherwise. `bom/BOM.md` is the cano
 | Item | Listing | Status |
 |---|---|---|
 | GPS | — | Removed; not needed indoors. The ESP32 board provides the LiDAR time signal. |
+| Previous optical flow sensor | CubePilot HereFlow (DroneCAN) | Replaced by the ARK Flow MR, which measures range up to 50 m. |
 | RS323-USB converter | EX-13101 - USB-RS232-sarjamuunninkortti, Exsys (x2) | Replaced by the MAX3232 RS-232 to TTL converter on the PX4 link. |
 | Telemetry radio | SiK telemetry radio pair (optional), e.g. Holybro SiK V3 433 MHz, [~€71.40](https://www.hobbydrone.cz/holybro-sik-telemetry-radio-v3-100mw-433mhz/) | Not used. Telemetry goes over Wi-Fi from the Jetson (mavlink-router). |
 | Separate power module / PDB | — | Not needed. The Cube Orange+ Mini Set includes a Power Brick Mini; the Jetson carrier and the LiDAR run directly from 6S. |
