@@ -188,8 +188,8 @@ Follow the instructions in the top right pane of docker tmux window
 
 4. Opening the UI
 
-   1. Open up a [Foxglow](https://app.foxglove.dev/) account and navigate to the dashboard
-   2. Open connection with "ws://localhost:8765"
+   1. Start the stack with `runagi --foxglove`
+   2. Open [Foxglove](https://app.foxglove.dev/) and connect to `ws://localhost:8765`, or use [Lichtblick without an account](../ui/4_ground_station.md#other-views)
 
 ## Simulation options
 

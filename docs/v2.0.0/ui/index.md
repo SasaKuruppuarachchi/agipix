@@ -10,16 +10,19 @@ Use this page to navigate AgiUI workflows for teleoperation, supervision, and au
 
 ![AgiUI interface](../../../assets/images/ui/agiui.png)
 
-## Available today: Foxglove
+## Available today
 
-The mission interfaces described below are in development. Until then, watch the drone in [Foxglove](https://app.foxglove.dev/):
+The mission interfaces described below are in development. These views work now:
 
-| | Start | Connect to |
+| | Start | Open |
 |---|---|---|
-| Simulation | `runagi --foxglove` | `ws://localhost:8765` |
-| Drone | `runagi --foxglove` in the container on the Jetson | `ws://<drone IP>:8765` |
+| **Operator view** | `ground_station.sh start <drone IP>` | `127.0.0.1:8780/start.html` |
+| **Full view, simulation** | `runagi --foxglove` | `ws://localhost:8765` |
+| **Full view, drone** | `runagi --foxglove` in the container on the Jetson | `ws://<drone IP>:8765` |
 
-- **On the drone** the view is read-only: camera panorama, LiDAR map and scan, path, time sync and battery. It needs about 2 MB/s and cannot send commands.
+- **Operator view,** for field flights over a slow radio link: says in plain words what the drone is doing and what to do when something is wrong. It cannot send commands. It has been tested with recorded simulator flights, not on the drone yet. Read: [Ground station and field link](./4_ground_station.md)
+- **Full views:** open them in [Foxglove](https://app.foxglove.dev/), or without an account in Lichtblick, which the ground station includes (`ground_station.sh view`).
+- **On the drone** the full view is read-only: camera panorama, LiDAR map and scan, path, time sync and battery. It needs about 2 MB/s.
 - **In simulation**, `runagi --planner` opens a tool for drawing scan paths. It never starts the mission by itself.
 
 ## Teleoperation

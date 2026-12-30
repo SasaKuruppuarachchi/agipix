@@ -341,3 +341,33 @@
   bytes: 850785
   web_bytes: 86780
   fallback_bytes: 164109
+- src: "assets/images/ui/operator_view.png"
+  webp: "assets/images/ui/operator_view.web.webp"
+  fallback: "assets/images/ui/operator_view.web.jpg"
+  sm: "assets/images/ui/operator_view.web.sm.webp"
+  sm_w: 960
+  w: 1920
+  h: 1080
+  bytes: 754955
+  web_bytes: 341788
+  fallback_bytes: 332605
+- src: "assets/images/ui/operator_view_contact_lost.png"
+  webp: "assets/images/ui/operator_view_contact_lost.web.webp"
+  fallback: "assets/images/ui/operator_view_contact_lost.web.jpg"
+  sm: "assets/images/ui/operator_view_contact_lost.web.sm.webp"
+  sm_w: 960
+  w: 1920
+  h: 1080
+  bytes: 1441945
+  web_bytes: 267534
+  fallback_bytes: 275968
+- src: "assets/images/ui/operator_view_daylight.png"
+  webp: "assets/images/ui/operator_view_daylight.web.webp"
+  fallback: "assets/images/ui/operator_view_daylight.web.jpg"
+  sm: "assets/images/ui/operator_view_daylight.web.sm.webp"
+  sm_w: 960
+  w: 1920
+  h: 1080
+  bytes: 681866
+  web_bytes: 336442
+  fallback_bytes: 344934

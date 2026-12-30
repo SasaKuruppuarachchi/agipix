@@ -18,3 +18,5 @@ The Px4 connects to Orin via secondary mavlink connection. This can be used to f
 ## ROS2 Velocity control
 
 This can be used to forward control signals via groundstation through the primary DDS link. USB joystick is used for manual control signal generation
+
+> The [ground station](./4_ground_station.md) is view-only and carries no control signals.

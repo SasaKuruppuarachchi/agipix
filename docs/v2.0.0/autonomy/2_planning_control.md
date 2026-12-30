@@ -108,7 +108,7 @@ ros2 service call /drone0/auto/return_home std_srvs/srv/Trigger '{}'  # optional
 | `--log-diag` | Also record the full-rate diagnostic log |
 | `-d` | Dry run: shows the session without starting nodes |
 
-`AGIPIX_AUTO_START=false` keeps the mission from starting by itself; it starts when the start service is called. Open Foxglove at `ws://localhost:8765` to watch the flight.
+`AGIPIX_AUTO_START=false` keeps the mission from starting by itself; it starts when the start service is called. Open Foxglove at `ws://localhost:8765` to watch the flight, or [Lichtblick](../ui/4_ground_station.md#other-views).
 
 ## Operator tools
 
