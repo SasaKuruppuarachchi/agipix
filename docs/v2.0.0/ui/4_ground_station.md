@@ -50,7 +50,7 @@ ground:  gateway --> Lichtblick in the browser
    agipix_ui/ground_station/ground_station.sh start <drone IP> --record
    ```
 
-4. Open `http://127.0.0.1:8780/start.html` and choose **Operator view**, or **Operator view, outdoors** for daylight.
+4. Open `http://127.0.0.1:8780/start.html` and choose **Operator view**, **Operator view, outdoors** for daylight, or **Operator view, from behind the drone**.
 5. Click **Turn on alarm sound**, listen for one long and three short tones, and confirm.
 
 | Option of `start` | Effect |
@@ -84,6 +84,12 @@ When contact is lost, the view keeps the last known values and marks them as old
 
 Agree on these messages with the safety pilot before a flight.
 
+### View from behind the drone
+
+The same screen, with the 3D view following the drone from behind. It turns with the drone's heading but does not tilt or shake with it.
+
+![Operator view from behind the drone during a forest flight](../../../assets/images/ui/operator_view_behind.png)
+
 ## What the link needs
 
 Measured with recorded simulator flights and an emulated radio link:
@@ -112,8 +118,13 @@ The start page also offers the full views. They need the Foxglove bridge (`runag
 | Simulation | The live map, scan, trajectory and status of a simulator run |
 | Simulation, all map layers | Also frontiers and safe corridors; start the stack with `AGIPIX_FOXGLOVE_PROFILE=full` |
 | Mission planner | Draw scan paths; start with `runagi --planner` |
+| Simulation: place waypoints and fly | View from behind, map from above and planner on one screen; see [Human-in-the-loop autonomy](./3_human_in_the_loop_autonomy.md) |
 
 For a bridge on another computer, add its address: `start.html?view=hw_drone0_lio&ws=ws://<drone IP>:8765`.
+
+## Log of clicks and alarms
+
+The ground station writes what was clicked and which alarms were shown to `~/agipix_recordings/ui`, one file per start. The files stay on the ground computer. `UI_LOG_DIR` changes the folder.
 
 ## Network safety
 

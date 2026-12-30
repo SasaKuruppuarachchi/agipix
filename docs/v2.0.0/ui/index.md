@@ -17,13 +17,14 @@ The mission interfaces described below are in development. These views work now:
 | | Start | Open |
 |---|---|---|
 | **Operator view** | `ground_station.sh start <drone IP>` | `127.0.0.1:8780/start.html` |
+| **Waypoints by click, simulation** | `runagi --planner`, then `ground_station.sh view` | `127.0.0.1:8780/start.html` |
 | **Full view, simulation** | `runagi --foxglove` | `ws://localhost:8765` |
 | **Full view, drone** | `runagi --foxglove` in the container on the Jetson | `ws://<drone IP>:8765` |
 
 - **Operator view,** for field flights over a slow radio link: says in plain words what the drone is doing and what to do when something is wrong. It cannot send commands. It has been tested with recorded simulator flights, not on the drone yet. Read: [Ground station and field link](./4_ground_station.md)
 - **Full views:** open them in [Foxglove](https://app.foxglove.dev/), or without an account in Lichtblick, which the ground station includes (`ground_station.sh view`).
 - **On the drone** the full view is read-only: camera panorama, LiDAR map and scan, path, time sync and battery. It needs about 2 MB/s.
-- **In simulation**, `runagi --planner` opens a tool for drawing scan paths. It never starts the mission by itself.
+- **In simulation**, you can click waypoints on a map, save the plan and fly it. Planning never starts the mission by itself. Read: [Human-in-the-loop autonomy](./3_human_in_the_loop_autonomy.md)
 
 ## Teleoperation
 
@@ -43,9 +44,8 @@ Read: [Exploration Autonomy](./2_exploration_autonomy.md)
 
 ## Human‑in‑the‑Loop Autonomy
 
-- High-level task specification with autonomy-level switching.
-- Operator-in-the-loop supervision and intervention.
-- Continuous state and map feedback for trust and safety.
+- Works now, in simulation: place waypoints by click and watch the flight from behind the drone.
+- In development: hold, continue, return and land by button, then fences and goals in flight.
 
 Read: [Human in the Loop Autonomy](./3_human_in_the_loop_autonomy.md)
 

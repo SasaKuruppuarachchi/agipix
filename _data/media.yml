@@ -341,6 +341,26 @@
   bytes: 850785
   web_bytes: 86780
   fallback_bytes: 164109
+- src: "assets/images/ui/mission_view_flying.png"
+  webp: "assets/images/ui/mission_view_flying.web.webp"
+  fallback: "assets/images/ui/mission_view_flying.web.jpg"
+  sm: "assets/images/ui/mission_view_flying.web.sm.webp"
+  sm_w: 960
+  w: 1920
+  h: 1080
+  bytes: 191634
+  web_bytes: 84834
+  fallback_bytes: 230450
+- src: "assets/images/ui/mission_view_planning.png"
+  webp: "assets/images/ui/mission_view_planning.web.webp"
+  fallback: "assets/images/ui/mission_view_planning.web.jpg"
+  sm: "assets/images/ui/mission_view_planning.web.sm.webp"
+  sm_w: 960
+  w: 1920
+  h: 1080
+  bytes: 155074
+  web_bytes: 70858
+  fallback_bytes: 189641
 - src: "assets/images/ui/operator_view.png"
   webp: "assets/images/ui/operator_view.web.webp"
   fallback: "assets/images/ui/operator_view.web.jpg"
@@ -351,6 +371,16 @@
   bytes: 754955
   web_bytes: 341788
   fallback_bytes: 332605
+- src: "assets/images/ui/operator_view_behind.png"
+  webp: "assets/images/ui/operator_view_behind.web.webp"
+  fallback: "assets/images/ui/operator_view_behind.web.jpg"
+  sm: "assets/images/ui/operator_view_behind.web.sm.webp"
+  sm_w: 960
+  w: 1920
+  h: 1080
+  bytes: 712674
+  web_bytes: 322794
+  fallback_bytes: 339132
 - src: "assets/images/ui/operator_view_contact_lost.png"
   webp: "assets/images/ui/operator_view_contact_lost.web.webp"
   fallback: "assets/images/ui/operator_view_contact_lost.web.jpg"
